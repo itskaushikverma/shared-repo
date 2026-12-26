@@ -1,0 +1,38 @@
+/*
+ * Tailwind is compiled into dist/style.css, so projects don't need Tailwind.
+ *
+ * - prefix(ui) keeps classes and variables (ui:flex, --ui-color-primary) from
+ *   clashing with a project's own Tailwind.
+ * - Preflight, Tailwind's reset, is left out on purpose: it would restyle the
+ *   whole project.
+ * - The full layer order matters: without `base` listed before `utilities`, a
+ *   project's own Preflight could override these components.
+ */
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme) prefix(ui);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(ui) source(none);
+
+@source './components';
+
+@theme {
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-on-primary: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f3f4f6;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-border: #6b7280;
+  --color-error: #b91c1c;
+  --color-focus: #2563eb;
+  --radius: 6px;
+
+  --animate-spinner: ui-spin 700ms linear infinite;
+
+  @keyframes ui-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
