@@ -4,8 +4,12 @@
   "description": "Shared React component library",
   "type": "module",
   "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.js",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./style.css": "./dist/style.css"
   },
   "files": [
@@ -15,7 +19,8 @@
     "**/*.css"
   ],
   "scripts": {
-    "build": "vite build",
+    "dev": "vite demo --config vite.config.ts --open",
+    "build": "vite build && tsc",
     "prepare": "npm run build"
   },
   "peerDependencies": {
@@ -24,13 +29,17 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6"
   },
   "dependencies": {
+    "cn": "^0.5.2",
     "react-toast-kit-js": "^1.1.3"
   }
 }

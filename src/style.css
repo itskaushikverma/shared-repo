@@ -1,38 +1,30 @@
-/*
- * Tailwind is compiled into dist/style.css, so projects don't need Tailwind.
- *
- * - prefix(ui) keeps classes and variables (ui:flex, --ui-color-primary) from
- *   clashing with a project's own Tailwind.
- * - Preflight, Tailwind's reset, is left out on purpose: it would restyle the
- *   whole project.
- * - The full layer order matters: without `base` listed before `utilities`, a
- *   project's own Preflight could override these components.
- */
 @layer theme, base, components, utilities;
 
-@import 'tailwindcss/theme.css' layer(theme) prefix(ui);
-@import 'tailwindcss/utilities.css' layer(utilities) prefix(ui) source(none);
+@import 'tailwindcss/theme.css' theme(reference inline);
+@import 'tailwindcss/utilities.css' layer(components) source('./components');
 
-@source './components';
+@layer theme {
+  :root {
+    --ui-color-primary: oklch(0.205 0 0);
+    --ui-color-primary-foreground: oklch(0.985 0 0);
+    --ui-color-ring: oklch(0.708 0 0);
+    --ui-color-surface: #ffffff;
+    --ui-color-text: #111827;
+    --ui-color-text-muted: #4b5563;
+    --ui-color-border: #6b7280;
+    --ui-color-error: #b91c1c;
+    --ui-color-focus: #2563eb;
+  }
 
-@theme {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-on-primary: #ffffff;
-  --color-surface: #ffffff;
-  --color-surface-hover: #f3f4f6;
-  --color-text: #111827;
-  --color-text-muted: #4b5563;
-  --color-border: #6b7280;
-  --color-error: #b91c1c;
-  --color-focus: #2563eb;
-  --radius: 6px;
-
-  --animate-spinner: ui-spin 700ms linear infinite;
-
-  @keyframes ui-spin {
-    to {
-      transform: rotate(360deg);
-    }
+  .dark {
+    --ui-color-primary: oklch(0.922 0 0);
+    --ui-color-primary-foreground: oklch(0.205 0 0);
+    --ui-color-ring: oklch(0.556 0 0);
+    --ui-color-surface: oklch(0.205 0 0);
+    --ui-color-text: oklch(0.985 0 0);
+    --ui-color-text-muted: oklch(0.708 0 0);
+    --ui-color-border: oklch(0.556 0 0);
+    --ui-color-error: oklch(0.704 0.191 22.216);
+    --ui-color-focus: #60a5fa;
   }
 }

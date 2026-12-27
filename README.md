@@ -1,11 +1,11 @@
 # shared-repo
 
-Shared React components, written in plain JavaScript and styled with Tailwind CSS. Works with React 19 and later.
+Shared React components, written in TypeScript and styled with Tailwind CSS. Works with React 19 and later.
 
 ## Install
 
 ```sh
-npm i github:itskaushikverma/shared-repo#v0.1.0
+npm i github:itskaushikverma/shared-repo#v0.2.0
 ```
 
 The part after `#` is the release tag. npm builds the library during the install. Your project needs `react` and `react-dom` 19 or later.
@@ -27,7 +27,7 @@ import 'shared-repo/style.css';
 import './index.css';
 ```
 
-Your project does not need Tailwind: the stylesheet is already compiled. If it does use Tailwind v4, you can restyle components with your own classes, such as `<Button className="mt-4 bg-red-500">`.
+Your project does not need Tailwind: the stylesheet is already compiled. If it does use Tailwind v4, your own classes always win over the components' own, such as `<Input className="rounded-full" />`. If you changed a built-in Tailwind size in your theme, such as `--text-sm` or `--spacing`, the components follow it wherever your project uses the same class. Without Tailwind, pass a class from your own CSS.
 
 The styles are in CSS layers, so any CSS of yours outside a layer overrides them. A global reset such as `* { margin: 0; padding: 0; }` removes the components' padding. Put it in the `base` layer to avoid that:
 
@@ -55,20 +55,53 @@ export function SignupForm() {
 }
 ```
 
+### TypeScript
+
+Types are included, and plain JavaScript projects work too. You can import the prop types to build on them:
+
+```tsx
+import { Button, type ButtonProps } from 'shared-repo';
+
+export function DeleteButton(props: ButtonProps) {
+  return <Button className="rounded-lg bg-red-600 px-3 py-1.5 text-white" {...props} />;
+}
+```
+
+`InputProps`, `ToastOptions` and `ToastProviderProps` are available as well.
+
+If TypeScript cannot find declarations for `shared-repo/style.css`, add `/// <reference types="vite/client" />` to `src/vite-env.d.ts`. Without Vite, declare it yourself: `declare module '*.css';`.
+
 ## Components
 
-`Button` and `Input` accept every native prop of their element, and forward `ref` to it.
+`Button` and `Input` accept every native prop of their element, including `ref`.
 
 ### Button
 
-| Prop        | Type                              | Default     | Description                              |
-| ----------- | --------------------------------- | ----------- | ---------------------------------------- |
-| `variant`   | `'primary' \| 'secondary'`        | `'primary'` | Visual style                             |
-| `size`      | `'sm' \| 'md' \| 'lg'`            | `'md'`      | Button size                              |
-| `loading`   | `boolean`                         | `false`     | Shows a spinner and disables the button  |
-| `disabled`  | `boolean`                         | `false`     | Disables the button                      |
-| `type`      | `'button' \| 'submit' \| 'reset'` | `'button'`  | Native type. Use `submit` to submit forms |
-| `className` | `string`                          | –           | Extra class for the `<button>`           |
+A button with [HeroUI](https://heroui.com)'s press ripple and a loading spinner. HeroUI does not need to be installed.
+
+It has no colors, padding or border of its own. Style it with `className`:
+
+```jsx
+<Button className="rounded-lg bg-black px-3 py-1.5 text-white enabled:hover:bg-black/80">Save</Button>
+<Button className="rounded-lg border border-gray-300 px-3 py-1.5 enabled:hover:bg-gray-100">Cancel</Button>
+<Button className="size-9 justify-center rounded-full bg-black p-0 text-white" aria-label="Search">
+  <SearchIcon className="size-4" />
+</Button>
+```
+
+| Prop               | Type                              | Default    | Description                                             |
+| ------------------ | --------------------------------- | ---------- | ------------------------------------------------------- |
+| `className`        | `string`                          | –          | Your classes for the button                             |
+| `loading`          | `boolean`                         | `false`    | Shows a spinner in place of icons                       |
+| `spinnerClassName` | `string`                          | –          | Your classes for the spinner, such as `size-5`          |
+| `disabled`         | `boolean`                         | `false`    | Disables the button                                     |
+| `disableRipple`    | `boolean`                         | `false`    | Turns off the ripple                                    |
+| `type`             | `'button' \| 'submit' \| 'reset'` | `'button'` | Native type. Use `submit` to submit forms               |
+
+- `loading` does not disable the button. Pass `disabled` too, to prevent a second click.
+- Use `enabled:hover:` for hover styles, so that disabled buttons do not react.
+- Give icons a size, such as `size-4`. For an icon-only button, add an `aria-label`.
+- The ripple is off for people who prefer reduced motion.
 
 ### Input
 
@@ -115,65 +148,78 @@ A number sets the duration in milliseconds (default `4000`). For all options, su
 
 ## Theming
 
-Override any of these CSS variables in your project:
+`Input` uses these CSS variables. Override any of them in your project:
 
 ```css
 :root {
-  --ui-color-primary: #7c3aed;
-  --ui-color-primary-hover: #6d28d9;
+  --ui-color-border: #7c3aed;
+  --ui-color-focus: #7c3aed;
   --ui-radius: 12px;
 }
 ```
 
-| Variable                   | Default   | Used for                      |
-| -------------------------- | --------- | ----------------------------- |
-| `--ui-color-primary`       | `#2563eb` | Primary button background     |
-| `--ui-color-primary-hover` | `#1d4ed8` | Primary button hover          |
-| `--ui-color-on-primary`    | `#ffffff` | Primary button text           |
-| `--ui-color-surface`       | `#ffffff` | Secondary button, input       |
-| `--ui-color-surface-hover` | `#f3f4f6` | Secondary button hover        |
-| `--ui-color-text`          | `#111827` | Text                          |
-| `--ui-color-text-muted`    | `#4b5563` | Helper text, placeholder      |
-| `--ui-color-border`        | `#6b7280` | Borders                       |
-| `--ui-color-error`         | `#b91c1c` | Error text and border         |
-| `--ui-color-focus`         | `#2563eb` | Keyboard focus outline        |
-| `--ui-radius`              | `6px`     | Border radius                 |
+For dark mode, add the class `dark` to `<html>`, as in shadcn/ui. `Input` adapts by itself. `Button` has no colors of its own, so style it for dark mode with your own classes.
+
+| Variable                | Default   | Used for                 |
+| ----------------------- | --------- | ------------------------ |
+| `--ui-color-surface`    | `#ffffff` | Background               |
+| `--ui-color-text`       | `#111827` | Text and label           |
+| `--ui-color-text-muted` | `#4b5563` | Helper text, placeholder |
+| `--ui-color-border`     | `#6b7280` | Border                   |
+| `--ui-color-error`      | `#b91c1c` | Error text and border    |
+| `--ui-color-focus`      | `#2563eb` | Keyboard focus outline   |
+| `--ui-radius`           | `6px`     | Corner radius            |
+
+## Upgrading from 0.1.0
+
+`Button` no longer has a look of its own. Check these in your project:
+
+- **Style every `Button` with `className`.** Without it, a button is plain text in a Tailwind project.
+- **`variant` and `size` are gone.** Remove them and use `className` instead. For the old primary button, use `className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white enabled:hover:bg-blue-700"`.
+- **`loading` no longer disables the button.** Pass `disabled` as well.
+- **Variables:** the `--ui-*` variables only affect `Input` now.
+- **Dark mode:** if your project already puts a `dark` class on the page, `Input` now switches to dark colors there.
 
 ## Development
 
 ```sh
 npm install
+npm run dev     # opens a demo of every component
 npm run build
 ```
 
+The demo page is in `demo/`. It uses the source directly, so it updates as you edit, and it is not part of the installed package.
+
+The build also checks the types and fails on a type error.
+
 ### Add a component
 
-1. Create `src/components/Card.jsx`.
-2. Use `forwardRef`, pass the remaining props to the native element, and merge `className`. `Button.jsx` is a good template.
-3. Style it with Tailwind classes that start with `ui:`, such as `ui:flex` or `ui:hover:bg-primary`. Write class names out in full, because Tailwind cannot find names built from variables. Colors and the radius are in `@theme` in `src/style.css`: `--color-primary` there becomes the class `ui:bg-primary` and the variable `--ui-color-primary`.
-4. Export it from `src/index.js`: `export { Card } from './components/Card.jsx';`
-5. Add a props table to this README and run `npm run build`.
+1. Create `src/components/Card.tsx`.
+2. Export a `CardProps` interface that extends the native element's props. Pass the remaining props to the native element, and merge `className`. `Button.tsx` is a good template.
+3. Style it with normal Tailwind classes, and combine them with `className` using `cn` from the `cn` package, so that a project's classes win. Write class names out in full, because Tailwind cannot find names built from variables. For colors, add a `--ui-*` variable to `:root` and `.dark` in `src/style.css`, and use it directly in a class: `bg-(--ui-color-surface)`. For dark mode, change the variable in `.dark` instead of using `dark:` classes. Do not pair a plain class with a state that changes the same property: write `not-disabled:cursor-pointer disabled:cursor-not-allowed`, not `cursor-pointer disabled:cursor-not-allowed`, because a project that also uses `cursor-pointer` would override the disabled one.
+4. Export the component and its type from `src/index.ts`. The path ends in `.js` even though the file is `.tsx`:
+
+   ```ts
+   export { Card } from './components/Card.js';
+   export type { CardProps } from './components/Card.js';
+   ```
+
+5. Write a demo for it in `demo/demos/CardDemo.tsx` and add it to the list in `demo/components.ts`, which fills the side panel.
+6. Add a props table to this README and run `npm run build`.
 
 ### Release a version
 
-The first release uses the version already in `package.json`, so it only needs a tag:
+Commit your changes, then run:
 
 ```sh
-git tag v0.1.0
-git push -u origin main v0.1.0
-```
-
-For later releases, commit your changes, then run:
-
-```sh
-npm version patch   # or minor, or major
+npm version patch   # fixes only; use minor for new features or breaking changes
 git push --follow-tags
 ```
 
 `npm version` updates `package.json`, commits, and creates the tag. Projects upgrade by installing the new tag:
 
 ```sh
-npm i github:itskaushikverma/shared-repo#v0.1.1
+npm i github:itskaushikverma/shared-repo#v0.2.1
 ```
 
 Do not move or reuse a published tag: projects that already installed it will not pick up the change.

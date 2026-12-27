@@ -6,13 +6,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     lib: {
-      entry: 'src/index.js',
+      entry: 'src/index.ts',
       formats: ['es'],
       fileName: 'index',
       cssFileName: 'style',
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'react-toast-kit-js'],
+      external: ['react', 'react-dom', 'react/jsx-runtime', 'react-toast-kit-js', 'cn'],
     },
   },
 });
