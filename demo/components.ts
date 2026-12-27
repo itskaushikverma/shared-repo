@@ -13,7 +13,7 @@ export const components = [
   {
     id: 'input',
     name: 'Input',
-    description: 'A text field with its label, hint and error already connected.',
+    description: 'A text field with a label, icon, suggestions and error already connected.',
     code: "import { Input } from 'shared-repo';",
     Demo: InputDemo,
   },

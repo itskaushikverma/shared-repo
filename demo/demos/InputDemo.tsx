@@ -2,6 +2,18 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button, Input, useToast } from '../../src/index.js';
 import { Example } from '../Example.js';
+import { Icon } from '../Icon.js';
+import calendar from '../icons/calendar.svg?no-inline';
+import mail from '../icons/mail.svg?no-inline';
+import pin from '../icons/pin.svg?no-inline';
+import search from '../icons/search.svg?no-inline';
+
+const CalendarIcon = (props: { className?: string }) => <Icon src={calendar} {...props} />;
+const MailIcon = (props: { className?: string }) => <Icon src={mail} {...props} />;
+const PinIcon = (props: { className?: string }) => <Icon src={pin} {...props} />;
+const SearchIcon = (props: { className?: string }) => <Icon src={search} {...props} />;
+
+const cities = ['Ahmedabad', 'Bengaluru', 'Chennai', 'Delhi', 'Hyderabad', 'Kolkata', 'Mumbai', 'Pune'];
 
 export function InputDemo() {
   const toast = useToast();
@@ -22,13 +34,14 @@ export function InputDemo() {
     <div className="grid grid-cols-2 gap-4">
       <Example title="Try it" wide>
         <form
-          className="grid w-full max-w-100 justify-items-start gap-4 [&>div]:w-full"
+          className="grid w-full max-w-100 justify-items-start gap-4"
           onSubmit={submit}
           noValidate
         >
           <Input
             label="Email"
             type="email"
+            icon={MailIcon}
             placeholder="you@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -42,6 +55,31 @@ export function InputDemo() {
             Sign up
           </Button>
         </form>
+      </Example>
+      <Example title="Dark" wide>
+        <div className="dark grid w-full grid-cols-2 gap-x-4 gap-y-6 rounded-xl bg-slate-900 p-6">
+          <Input label="Email" type="email" icon={MailIcon} placeholder="you@example.com" />
+          <Input label="Password" type="password" placeholder="Enter your password" />
+          <Input label="City" icon={PinIcon} suggestions={cities} placeholder="Type a city" />
+          <Input
+            label="Work email"
+            icon={MailIcon}
+            defaultValue="asha@"
+            error="Enter a valid email address."
+          />
+        </div>
+      </Example>
+      <Example title="Password">
+        <Input label="Password" type="password" placeholder="Enter your password" />
+      </Example>
+      <Example title="Suggestions">
+        <Input label="City" icon={PinIcon} suggestions={cities} placeholder="Type a city" />
+      </Example>
+      <Example title="Date">
+        <Input label="Start date" type="date" icon={CalendarIcon} />
+      </Example>
+      <Example title="Number">
+        <Input label="Amount" type="number" placeholder="0.00" />
       </Example>
       <Example title="Label">
         <Input label="Full name" placeholder="Asha Rao" />
@@ -65,7 +103,7 @@ export function InputDemo() {
         <Input label="Plan" defaultValue="Free" disabled />
       </Example>
       <Example title="No visible label">
-        <Input aria-label="Search" type="search" placeholder="Search" />
+        <Input aria-label="Search" type="search" icon={SearchIcon} placeholder="Search" />
       </Example>
     </div>
   );

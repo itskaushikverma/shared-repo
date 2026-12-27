@@ -105,13 +105,32 @@ It has no colors, padding or border of its own. Style it with `className`:
 
 ### Input
 
-| Prop         | Type        | Default   | Description                                               |
-| ------------ | ----------- | --------- | --------------------------------------------------------- |
-| `label`      | `ReactNode` | –         | Label linked to the input. Without it, pass `aria-label`  |
-| `error`      | `ReactNode` | –         | Error message. Also marks the input as invalid            |
-| `helperText` | `ReactNode` | –         | Hint below the input. Stays visible next to an error      |
-| `id`         | `string`    | generated | Id of the `<input>`                                       |
-| `className`  | `string`    | –         | Extra class for the `<input>`, not its wrapper            |
+| Prop          | Type                    | Default   | Description                                                             |
+| ------------- | ----------------------- | --------- | ----------------------------------------------------------------------- |
+| `label`       | `ReactNode`             | –         | Label linked to the input. Without it, pass `aria-label`                |
+| `icon`        | `ComponentType \| null` | –         | Icon component, such as one from `lucide-react`. It gets a `className`  |
+| `suggestions` | `string[]`              | –         | Shows the entries that contain the typed text in a list below the input |
+| `error`       | `ReactNode`             | –         | Error message. Also marks the input as invalid                          |
+| `helperText`  | `ReactNode`             | –         | Hint below the input. Stays visible next to an error                    |
+| `id`          | `string`                | generated | Id of the `<input>`                                                     |
+| `className`   | `string`                | –         | Extra class for the `<input>`, not its wrapper                          |
+
+```jsx
+<Input label="Email" type="email" icon={Mail} placeholder="you@example.com" />
+<Input label="Password" type="password" />
+<Input label="City" icon={MapPin} suggestions={['Delhi', 'Mumbai', 'Pune']} />
+```
+
+- The icon moves from the left to the right when the input is focused or filled.
+- `type="password"` has a lock icon and a button that shows the password. Pass `icon` to change the lock, or `icon={null}` to remove it.
+- `type="number"` has no arrows and accepts decimals. Pass `step={1}` for whole numbers only.
+- Date and time inputs open their picker when clicked anywhere.
+
+With [React Hook Form](https://react-hook-form.com), spread `register` and pass the error message. Suggestions update the form too, so `setValue` is not needed:
+
+```jsx
+<Input label="City" suggestions={cities} error={errors.city?.message} {...register('city', { required: 'Enter a city.' })} />
+```
 
 ### Toast
 
@@ -154,21 +173,23 @@ A number sets the duration in milliseconds (default `4000`). For all options, su
 :root {
   --ui-color-border: #7c3aed;
   --ui-color-focus: #7c3aed;
-  --ui-radius: 12px;
+  --ui-radius: 6px;
 }
 ```
 
 For dark mode, add the class `dark` to `<html>`, as in shadcn/ui. `Input` adapts by itself. `Button` has no colors of its own, so style it for dark mode with your own classes.
 
-| Variable                | Default   | Used for                 |
-| ----------------------- | --------- | ------------------------ |
-| `--ui-color-surface`    | `#ffffff` | Background               |
-| `--ui-color-text`       | `#111827` | Text and label           |
-| `--ui-color-text-muted` | `#4b5563` | Helper text, placeholder |
-| `--ui-color-border`     | `#6b7280` | Border                   |
-| `--ui-color-error`      | `#b91c1c` | Error text and border    |
-| `--ui-color-focus`      | `#2563eb` | Keyboard focus outline   |
-| `--ui-radius`           | `6px`     | Corner radius            |
+| Variable                | Default   | Used for                                 |
+| ----------------------- | --------- | ---------------------------------------- |
+| `--ui-color-surface`    | `#ffffff` | Background                               |
+| `--ui-color-text`       | `#111827` | Text and label                           |
+| `--ui-color-text-muted` | `#4b5563` | Helper text, placeholder, icon           |
+| `--ui-color-border`     | `#6b7280` | Border                                   |
+| `--ui-color-error`      | `#b91c1c` | Error message, and text, border and icon |
+| `--ui-color-focus`      | `#2563eb` | Border and icon while focused            |
+| `--ui-color-popover`    | `#ffffff` | Background of the suggestions            |
+| `--ui-color-highlight`  | `#f1f5f9` | Highlighted suggestion                   |
+| `--ui-radius`           | `12px`    | Corner radius                            |
 
 ## Upgrading from 0.1.0
 
